@@ -1,0 +1,30 @@
+# Full stack: MySQL 8 + the Spring Boot API.
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpw
+      MYSQL_DATABASE: artemis
+      MYSQL_USER: artemis
+      MYSQL_PASSWORD: artemispw
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-prootpw"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  app:
+    build: .
+    environment:
+      DB_URL: "jdbc:mysql://mysql:3306/artemis?useSSL=false&allowPublicKeyRetrieval=true"
+      DB_USER: artemis
+      DB_PASSWORD: artemispw
+      JWT_SECRET: "compose-dev-secret-change-me-please-32bytes!!"
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
